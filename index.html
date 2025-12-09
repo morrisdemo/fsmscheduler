@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FSM Service Order Scheduler</title>
+  <script
+    id="sap-ui-bootstrap"
+    src="https://sdk.openui5.org/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-libs="sap.m"
+    data-sap-ui-async="true"
+    data-sap-ui-compatVersion="edge"
+  ></script>
+  <style>
+    .formContainer {
+      padding: 1rem;
+    }
+    .timeslotBox {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 1rem;
+    }
+    .slotButton {
+      min-width: 160px;
+    }
+  </style>
+</head>
+<body class="sapUiBody" id="content">
+  <script>
+    sap.ui.getCore().attachInit(function () {
+      const previousAppointments = [
+        {
+          date: "09/15/2025",
+          time: "08:00–12:00",
+          technician: "James Taylor",
+          orderType: "Meter Investigation"
+        },
+        {
+          date: "07/30/2025",
+          time: "12:00–16:00",
+          technician: "Rachel Wong",
+          orderType: "Meter Read"
+        }
+      ];
+
+      const premiseInput = new sap.m.Input({
+        value: "1234567890",
+        editable: false,
+        width: "100%",
+        placeholder: "Premise ID"
+      });
+
+      const orderTypeSelect = new sap.m.Select({
+        items: [
+          new sap.ui.core.Item({ text: "Meter Investigation" }),
+          new sap.ui.core.Item({ text: "Turn Off Meter" }),
+          new sap.ui.core.Item({ text: "Turn On Meter" }),
+          new sap.ui.core.Item({ text: "Meter Read" }),
+          new sap.ui.core.Item({ text: "Meter/Equipment Install" })
+        ]
+      });
+
+      const divisionSelect = new sap.m.Select({
+        items: [
+          new sap.ui.core.Item({ text: "Electric" }),
+          new sap.ui.core.Item({ text: "Gas" }),
+          new sap.ui.core.Item({ text: "Water" })
+        ]
+      });
+
+      const prioritySelect = new sap.m.Select({
+        items: [
+          new sap.ui.core.Item({ text: "High" }),
+          new sap.ui.core.Item({ text: "Medium" }),
+          new sap.ui.core.Item({ text: "Low" })
+        ]
+      });
+
+      const notesArea = new sap.m.TextArea({
+        width: "100%",
+        growing: true,
+        placeholder: "Enter notes here..."
+      });
+
+      const timeslotLabel = new sap.m.Label({ text: "Select Time Slot" });
+
+      const slots = [
+        "Monday Morning", "Monday Afternoon", "Monday Evening",
+        "Tuesday Morning", "Tuesday Afternoon", "Tuesday Evening",
+        "Wednesday Morning", "Wednesday Afternoon", "Wednesday Evening",
+        "Thursday Morning", "Thursday Afternoon", "Thursday Evening",
+        "Friday Morning", "Friday Afternoon", "Friday Evening"
+      ];
+
+      const selectedSlot = new sap.m.Text({});
+
+      const slotButtons = slots.map(slot => {
+        return new sap.m.Button({
+          text: slot,
+          type: "Default",
+          press: () => selectedSlot.setText(slot),
+          class: "slotButton"
+        });
+      });
+
+      const appointmentList = new sap.m.List({
+        headerText: "Previous Appointments",
+        items: previousAppointments.map(app => new sap.m.StandardListItem({
+          title: `${app.date} — ${app.time}`,
+          description: `${app.orderType} | Technician: ${app.technician}`,
+          icon: "sap-icon://appointment-2",
+          iconInset: false
+        }))
+      });
+
+      const submitButton = new sap.m.Button({
+        text: "Submit Service Order",
+        type: "Emphasized",
+        press: function () {
+          sap.m.MessageToast.show("Service order successfully submitted!");
+        }
+      });
+
+      const formPanel = new sap.m.Panel({
+        headerText: "Schedule Service Order",
+        content: [
+          new sap.m.Label({ text: "Premise ID" }),
+          premiseInput,
+          new sap.m.Label({ text: "Order Type" }),
+          orderTypeSelect,
+          new sap.m.Label({ text: "Division" }),
+          divisionSelect,
+          new sap.m.Label({ text: "Priority" }),
+          prioritySelect,
+          new sap.m.Label({ text: "Notes" }),
+          notesArea,
+          timeslotLabel,
+          new sap.m.HBox({ items: slotButtons, wrap: "Wrap" }),
+          new sap.m.Label({ text: "Selected Slot:" }),
+          selectedSlot,
+          submitButton
+        ],
+        expandable: false
+      });
+
+      const page = new sap.m.Page({
+        title: "FSM Manual Scheduling",
+        content: [formPanel, appointmentList],
+        showNavButton: false
+      });
+
+      const app = new sap.m.App({ initialPage: "mainPage" });
+      app.addPage(page);
+      app.placeAt("content");
+    });
+  </script>
+</body>
+</html>
